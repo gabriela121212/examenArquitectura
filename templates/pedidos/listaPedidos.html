@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedidos - Saraguro</title>
+
+    <!-- ICONOS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f4c81, #1e90ff);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* ===== CARD FORM (BLANCA) ===== */
+        .card-form {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .card-form h2 {
+            margin-top: 0;
+            color: #0f4c81;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e90ff;
+            box-shadow: 0 0 0 2px rgba(30,144,255,0.25);
+        }
+
+        .productos {
+            margin-top: 20px;
+            background: #f4f7fb;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .producto-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .producto-item input[type="number"] {
+            width: 70px;
+        }
+
+        .btn-primary {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #0f4c81, #1e90ff);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30,144,255,0.4);
+        }
+
+        /* ===== LIST CARDS ===== */
+        .card-list {
+            background: rgba(255,255,255,0.15);
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            backdrop-filter: blur(6px);
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .pedido {
+            background: rgba(255,255,255,0.18);
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        .pedido h3 {
+            margin-top: 0;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            background: white;
+            color: #0f4c81;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .volver:hover {
+            background: #0f4c81;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1><i class="fas fa-shopping-cart"></i> Gestión de Pedidos</h1>
+
+<div class="container">
+
+    <!-- FORMULARIO -->
+    <div class="card-form">
+        <h2><i class="fas fa-plus-circle"></i> Registrar Pedido</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Cliente</label>
+            <input type="text" name="cliente" required>
+
+            <label>Estado</label>
+            <select name="estado">
+                {% for v, t in estados %}
+                    <option value="{{ v }}">{{ t }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Forma de pago</label>
+            <input type="text" name="forma_pago" required>
+
+            <h3><i class="fas fa-box"></i> Productos</h3>
+
+            <div class="productos">
+                {% for producto in productos %}
+                <div class="producto-item">
+                    <div>
+                        <input type="checkbox" name="producto" value="{{ producto.id }}">
+                        <strong>{{ producto.nombre }}</strong><br>
+                        ${{ producto.precio }} | Stock: {{ producto.stock }}
+                    </div>
+                    <input type="number" name="cantidad" value="1" min="1">
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Guardar Pedido
+            </button>
+        </form>
+    </div>
+
+    <!-- LISTADO -->
+    <div class="card-list">
+        <h2><i class="fas fa-list"></i> Pedidos Registrados</h2>
+
+        {% for p in pedidos %}
+        <div class="pedido">
+            <h3>Pedido #{{ p.id }}</h3>
+            Cliente: {{ p.cliente }}<br>
+            Estado: {{ p.get_estado_display }}<br>
+            Forma de pago: {{ p.forma_pago }}<br>
+            Total: ${{ p.total }}
+
+            <h4>Detalles</h4>
+            <ul>
+                {% for d in p.detallepedido_set.all %}
+                <li>{{ d.producto.nombre }} – Cantidad: {{ d.cantidad }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% empty %}
+            <p>No hay pedidos registrados</p>
+        {% endfor %}
+    </div>
+
+    <a href="/" class="volver">
+        <i class="fas fa-arrow-left"></i> Volver al inicio
+    </a>
+
+</div>
+
+</body>
+</html>

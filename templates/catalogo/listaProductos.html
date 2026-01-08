@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo Saraguro</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f4c81, #1e90ff);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        /* ===== FORM CARD ===== */
+        .card-form {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .card-form h2 {
+            margin-top: 0;
+            color: #0f4c81;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            transition: 0.3s;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1e90ff;
+            box-shadow: 0 0 0 2px rgba(30,144,255,0.25);
+        }
+
+        .btn-primary {
+            margin-top: 25px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #0f4c81, #1e90ff);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30,144,255,0.4);
+        }
+
+        .card-list {
+            background: rgba(255,255,255,0.15);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            backdrop-filter: blur(6px);
+            color: white;
+        }
+
+        .producto {
+            background: rgba(255,255,255,0.18);
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+        }
+
+        .producto strong {
+            font-size: 17px;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 30px;
+            text-decoration: none;
+            background: white;
+            color: #0f4c81;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .volver:hover {
+            background: #0f4c81;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1><i class="fas fa-store"></i> Productos Artesanales - Saraguro</h1>
+
+<div class="container">
+
+    <!-- FORMULARIO -->
+    <div class="card-form">
+        <h2><i class="fas fa-plus-circle"></i> Registrar Producto</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Nombre del producto</label>
+            <input type="text" name="nombre" required>
+
+            <label>Tipo de artesanía</label>
+            <select name="tipo" required>
+                {% for valor, texto in tipos %}
+                    <option value="{{ valor }}">{{ texto }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Diseño</label>
+            <input type="text" name="diseno" required>
+
+            <label>Materiales</label>
+            <textarea name="materiales" rows="3" required></textarea>
+
+            <label>Precio ($)</label>
+            <input type="number" step="0.01" name="precio" required>
+
+            <label>Stock disponible</label>
+            <input type="number" name="stock" required>
+
+            <label>Artesana responsable</label>
+            <select name="artesana" required>
+                {% for a in artesanas %}
+                    <option value="{{ a.id }}">{{ a.nombre }} - {{ a.comunidad }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Guardar Producto
+            </button>
+        </form>
+    </div>
+
+    <!-- LISTADO -->
+    <div class="card-list">
+        <h2><i class="fas fa-list"></i> Listado de Productos</h2>
+
+        {% for p in productos %}
+        <div class="producto">
+            <strong>{{ p.nombre }}</strong><br>
+            Tipo: {{ p.get_tipo_display }}<br>
+            Diseño: {{ p.diseno }}<br>
+            Materiales: {{ p.materiales }}<br>
+            Precio: ${{ p.precio }}<br>
+            Stock: {{ p.stock }}<br>
+            Artesana: {{ p.artesana.nombre }} ({{ p.artesana.comunidad }})
+        </div>
+        {% empty %}
+            <p>No hay productos registrados</p>
+        {% endfor %}
+    </div>
+
+    <a href="/" class="volver">
+        <i class="fas fa-arrow-left"></i> Volver al inicio
+    </a>
+
+</div>
+
+</body>
+</html>
